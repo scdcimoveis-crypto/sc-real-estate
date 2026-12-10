@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empreendimentos Exclusivos & Construtores | Sónia Carvalho Imobiliário</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand" aria-label="Sónia Carvalho, início"><span class="mono">SC</span><span>SÓNIA CARVALHO</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Voltar ao Início</a>
+      <a href="login.html" class="btn-restrito">Área Restrita (CRM)</a>
+    </nav>
+  </header>
+
+  <section class="hero" style="padding: 4rem 5%;">
+    <h1>Parcerias Estratégicas para Construtores e Promotores</h1>
+    <p>Comercialização exclusiva de empreendimentos residenciais e comerciais em Lisboa, Loures e Odivelas com gestão integral de vendas.</p>
+  </section>
+
+  <main class="container">
+    <div class="lead-section" style="margin-bottom: 3rem;">
+      <div>
+        <span class="badge-tipo">Divisão Corporativa B2B</span>
+        <h2 class="section-title">Porquê trabalhar em exclusividade com a Sónia Carvalho Imobiliário?</h2>
+        <ul style="margin-left: 1.25rem; color: var(--text-dark); line-height: 2;">
+          <li><strong>Foco Total na Obra:</strong> Equipa dedicada para escoamento rápido de frações em planta ou construção.</li>
+          <li><strong>Marketing Imobiliário Dedicado:</strong> Produção audiovisual, tours virtuais e campanhas segmentadas.</li>
+          <li><strong>Segurança Jurídica e Contratual:</strong> Elaboração e acompanhamento rigoroso de CPCVs e escrituras.</li>
+          <li><strong>Relatórios Periódicos:</strong> Transparência total sobre visitas, propostas e métricas comerciais.</li>
+        </ul>
+      </div>
+
+      <form onsubmit="registarConstrutor(event)">
+        <h3 style="margin-bottom: 1rem; color: var(--primary);">Agendar Reunião de Parceria</h3>
+        <div class="form-group">
+          <label>Nome do Responsável / Construtora *</label>
+          <input type="text" id="b2bNome" required>
+        </div>
+        <div class="form-group">
+          <label>Contacto Telefónico *</label>
+          <input type="tel" id="b2bTel" required>
+        </div>
+        <div class="form-group">
+          <label>Localização do Empreendimento / Terreno *</label>
+          <input type="text" id="b2bLocal" required placeholder="Ex.: Loures, Odivelas, Lisboa...">
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.85rem;">Solicitar Apresentação Comercial</button>
+        <p id="b2bOk" style="color:#16a34a; font-weight:600; margin-top:0.75rem; display:none;">Pedido registado na carteira exclusiva da Direção.</p>
+      </form>
+    </div>
+
+    <h2 class="section-title">Empreendimentos em Comercialização Exclusiva</h2>
+    <div class="grid-imoveis" id="listaEmpreendimentos"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/database.js"></script>
+  <script type="text/plain" id="app">
+    const empreendimentos = getDB(DB_KEYS.IMOVEIS).filter(i => i.finalidade === 'Empreendimentos Exclusivos' && i.publicadoSite);
+    const box = document.getElementById('listaEmpreendimentos');
+    empreendimentos.forEach(e => {
+      box.innerHTML += `
+        <div class="card-imovel">
+          <img src="${e.foto}" class="card-img">
+          <div class="card-body">
+            <span class="badge-tipo">Exclusivo Construtor</span>
+            <h3>${e.titulo}</h3>
+            <p style="color:var(--text-muted);">${e.concelho} • ${e.tipologia}</p>
+            <div class="card-price">Desde ${e.preco.toLocaleString('pt-PT')} €</div>
+          </div>
+        </div>
+      `;
+    });
+
+    function registarConstrutor(ev) {
+      ev.preventDefault();
+      const clientes = getDB(DB_KEYS.CLIENTES);
+      clientes.unshift({
+        id: 'B2B-' + (clientes.length + 1),
+        nome: document.getElementById('b2bNome').value,
+        telefone: document.getElementById('b2bTel').value,
+        email: '',
+        interesse: 'Parceria Construtor - ' + document.getElementById('b2bLocal').value,
+        estado: 'Em acompanhamento',
+        descricao: 'Lead B2B vinda da página de Empreendimentos Exclusivos.',
+        consultorId: 'master-1',
+        dataRegisto: new Date().toISOString().split('T')[0]
+      });
+      saveDB(DB_KEYS.CLIENTES, clientes);
+      document.getElementById('b2bOk').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

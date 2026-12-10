@@ -1,0 +1,332 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap');
+:root {
+  /* Identidade Sónia Carvalho: preto do logótipo + tons de pedra e madeira do interior */
+  --primary: #000000;       /* Preto da marca (autoridade) */
+  --secondary: #6b5440;     /* Nogueira (calor, confiança) */
+  --accent: #c9b99f;        /* Pedra/greige (sofisticação) */
+  --bg-light: #f6f4f0;      /* Marfim das paredes */
+  --text-dark: #1c1a17;
+  --text-muted: #6e675e;
+  --white: #ffffff;
+  --border: #e3ddd3;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Jost', 'Segoe UI', system-ui, sans-serif;
+  --status-azul: #2563eb;
+  --status-amarelo: #eab308;
+  --status-vermelho: #dc2626;
+  --status-verde: #16a34a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+}
+
+body {
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+  background: var(--primary);
+  color: var(--white);
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+.btn-restrito {
+  background: var(--accent);
+  color: var(--primary) !important;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Hero & Motor de Busca */
+.hero {
+  background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.65)),
+              url('../img/hero-interior.jpg') center/cover;
+  color: var(--white);
+  padding: 5rem 5%;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: #e9e4dc;
+  max-width: 700px;
+  margin: 0 auto 2rem;
+}
+
+.search-box {
+  background: var(--white);
+  padding: 1.25rem;
+  border-radius: 10px;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.search-box select, .search-box input, .search-box button {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* Containers e Cards de Imóveis */
+.container {
+  max-width: 1200px;
+  margin: 3rem auto;
+  padding: 0 5%;
+}
+
+.section-title {
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+}
+
+.section-subtitle {
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.grid-imoveis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.card-imovel {
+  background: var(--white);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+  transition: transform 0.2s;
+}
+
+.card-imovel:hover {
+  transform: translateY(-4px);
+}
+
+.card-img {
+  height: 210px;
+  width: 100%;
+  object-fit: cover;
+  background: #cbd5e1;
+}
+
+.card-body {
+  padding: 1.25rem;
+}
+
+.badge-tipo {
+  display: inline-block;
+  background: #efe9df;
+  color: var(--secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.card-price {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0.5rem 0;
+}
+
+.card-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* Formulário Rápido de Captação */
+.lead-section {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 2.5rem;
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .lead-section { grid-template-columns: 1fr; }
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Badges de Semáforo (CRM) */
+.status-pill {
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--white);
+  display: inline-block;
+}
+.status-azul { background: var(--status-azul); }
+.status-amarelo { background: var(--status-amarelo); color: #1e293b; }
+.status-vermelho { background: var(--status-vermelho); }
+.status-verde { background: var(--status-verde); }
+
+/* Botão Flutuante WhatsApp */
+.whatsapp-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #25d366;
+  color: white;
+  padding: 0.85rem 1.25rem;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+  z-index: 999;
+}
+
+/* Footer */
+footer {
+  background: var(--primary);
+  color: #cbd5e1;
+  padding: 3rem 5% 1.5rem;
+  margin-top: 4rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.footer-links a {
+  display: block;
+  color: #cbd5e1;
+  text-decoration: none;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.footer-bottom {
+  border-top: 1px solid #2a2723;
+  padding-top: 1.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+/* ===== Identidade Sónia Carvalho ===== */
+h1, h2, h3, .section-title, .card-price { font-family: var(--font-display); font-weight: 600; letter-spacing: .01em; }
+.hero { padding: 7rem 5% 6rem; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; font-weight: 500; }
+.section-title { font-size: 2.1rem; }
+.brand { display: flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-weight: 500; letter-spacing: .14em; font-size: 1.05rem; }
+.brand .mono { font-size: 2rem; letter-spacing: -.12em; line-height: 1; border-right: 1px solid rgba(255,255,255,.35); padding-right: .75rem; }
+.brand span { color: inherit; }
+.btn-primary, .btn-restrito, .search-box button { border-radius: 2px !important; letter-spacing: .04em; }
+.card-imovel { border-radius: 2px; box-shadow: none; }
+.card-imovel:hover { transform: none; border-color: var(--secondary); }
+.card-imovel:hover .card-img { filter: brightness(1.05); }
+.badge-tipo { text-transform: none; font-weight: 500; letter-spacing: .02em; }
+.sobre-sc { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+.sobre-sc img { width: 100%; height: 100%; max-height: 460px; object-fit: cover; }
+.sobre-sc ul { list-style: none; margin-top: 1.25rem; }
+.sobre-sc li { padding: .6rem 0; border-top: 1px solid var(--border); }
+.sobre-sc li strong { font-family: var(--font-display); font-size: 1.25rem; display: block; }
+.consent { display: flex; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--text-muted); margin-bottom: 1rem; }
+.consent input { width: auto !important; margin-top: .2rem; }
+:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+@media (max-width: 768px) {
+  .sobre-sc { grid-template-columns: 1fr; }
+  .navbar { flex-wrap: wrap; gap: .75rem; }
+  .nav-links { flex-wrap: wrap; gap: .9rem; font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

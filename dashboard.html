@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backoffice & CRM | Sónia Carvalho Imobiliário</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .dash-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar { background: var(--primary); color: white; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .profile-box { text-align: center; padding-bottom: 1.5rem; border-bottom: 1px solid #334155; margin-bottom: 1.5rem; }
+    .avatar-img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); margin-bottom: 0.5rem; }
+    .menu-btn { display: block; width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1; padding: 0.75rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .menu-btn.active, .menu-btn:hover { background: #1c1a17; color: var(--accent); font-weight: 600; }
+    .main-content { padding: 2rem; background: var(--bg-light); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card-box { background: white; padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; color: var(--primary); }
+    @media (max-width: 900px) { .dash-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="profile-box">
+          <img id="userAvatar" src="" alt="Avatar" class="avatar-img">
+          <h4 id="userName">Carregando...</h4>
+          <span id="userRoleBadge" class="badge-tipo" style="margin-top:0.35rem;">Perfil</span>
+          <div style="margin-top:0.5rem;">
+            <button onclick="alterarFotoPerfil()" style="font-size:0.75rem; background:#334155; color:white; border:none; padding:0.3rem 0.6rem; border-radius:4px; cursor:pointer;">Alterar Ícone/Foto</button>
+          </div>
+        </div>
+
+        <nav>
+          <button class="menu-btn active" onclick="abrirAba('abaImoveis', this)">Imóveis & Linha do Tempo</button>
+          <button class="menu-btn" onclick="abrirAba('abaNovoImovel', this)">+ Cadastrar Novo Imóvel</button>
+          <button class="menu-btn" onclick="abrirAba('abaClientes', this)">Base Única de Clientes</button>
+          <button class="menu-btn" id="btnMenuEquipa" onclick="abrirAba('abaEquipa', this)" style="display:none;">Gestão de Consultores (Master)</button>
+        </nav>
+      </div>
+
+      <div>
+        <button onclick="exportarRelatorioCSV()" class="menu-btn" style="color:var(--accent);">↓ Exportar Relatório (CSV/Excel)</button>
+        <a href="index.html" class="menu-btn" style="text-decoration:none;">↗ Ver Site Público</a>
+        <button onclick="logout()" class="menu-btn" style="color:#f87171;">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <section id="abaImoveis" class="panel active">
+        <h2 class="section-title">Carteira de Imóveis & Controlo Cronológico</h2>
+        <p class="section-subtitle">O avanço de estados obedece rigorosamente à ordem: <strong>Azul → Amarelo → Verde</strong> (com bloqueio <strong>Vermelho</strong> em caso de pendência).</p>
+        <div id="listaImoveisCRM"></div>
+      </section>
+
+      <section id="abaNovoImovel" class="panel">
+        <h2 class="section-title">Incluir Novo Imóvel no Sistema</h2>
+        <div class="card-box">
+          <form onsubmit="salvarNovoImovel(event)">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+              <div class="form-group">
+                <label>Título do Imóvel *</label>
+                <input type="text" id="imvTitulo" required placeholder="Ex.: Apartamento T3 com Garagem">
+              </div>
+              <div class="form-group">
+                <label>Finalidade *</label>
+                <select id="imvFinalidade">
+                  <option value="Compra">Compra / Venda</option>
+                  <option value="Arrendamento">Arrendamento</option>
+                  <option value="Empreendimentos Exclusivos">Empreendimentos Exclusivos</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Concelho *</label>
+                <select id="imvConcelho">
+                  <option value="Lisboa">Lisboa</option>
+                  <option value="Loures">Loures</option>
+                  <option value="Odivelas">Odivelas</option>
+                  <option value="Arredores">Arredores</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tipologia *</label>
+                <input type="text" id="imvTipologia" required placeholder="Ex.: T2, T3, Moradia V4">
+              </div>
+              <div class="form-group">
+                <label>Preço (€) *</label>
+                <input type="number" id="imvPreco" required>
+              </div>
+              <div class="form-group">
+                <label>Área Útil (m²) *</label>
+                <input type="number" id="imvArea" required>
+              </div>
+              <div class="form-group">
+                <label>Certificado Energético *</label>
+                <select id="imvCE">
+                  <option value="A+">A+</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="B-">B-</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="Em curso">Em curso</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>URL da Foto Principal *</label>
+                <input type="url" id="imvFoto" required value="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="padding:0.85rem 1.5rem; margin-top:1rem;">Iniciar Processo (Estado Azul)</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="abaClientes" class="panel">
+        <h2 class="section-title">Base de Dados Única de Clientes & Contactos</h2>
+        <p class="section-subtitle" id="avisoAcessoBase"></p>
+
+        <div class="card-box">
+          <h4>Registar Novo Contacto / Retorno</h4>
+          <form onsubmit="adicionarClienteCRM(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-top:0.75rem;">
+            <input type="text" id="cliNome" placeholder="Nome do Cliente *" required style="padding:0.6rem; border:1px solid var(--border); border-radius:6px;">
+            <input type="tel" id="cliTel" placeholder="Telemóvel *" required style="padding:0.6rem; border:1px solid var(--border); border-radius:6px;">
+            <input type="text" id="cliInteresse" placeholder="Imóvel / Interesse *" required style="padding:0.6rem; border:1px solid var(--border); border-radius:6px;">
+            <select id="cliEstado" style="padding:0.6rem; border:1px solid var(--border); border-radius:6px;">
+              <option value="Em acompanhamento">Em acompanhamento</option>
+              <option value="Fechado">Fechado</option>
+              <option value="Não fechado">Não fechado</option>
+            </select>
+            <input type="text" id="cliDesc" placeholder="Descrição / Próximo retorno *" required style="padding:0.6rem; border:1px solid var(--border); border-radius:6px;">
+            <button type="submit" class="btn-primary">Guardar na Base</button>
+          </form>
+        </div>
+
+        <div class="card-box" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Contacto</th>
+                <th>Interesse</th>
+                <th>Estado</th>
+                <th>Descrição / Retorno</th>
+                <th>Responsável</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaClientes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="abaEquipa" class="panel">
+        <h2 class="section-title">Gestão de Consultores & Permissões (Até 10 Perfis)</h2>
+        <div class="card-box">
+          <h4>Adicionar Novo Consultor</h4>
+          <form onsubmit="criarConsultor(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-top:0.75rem;">
+            <input type="text" id="novoConsNome" placeholder="Nome do Consultor *" required style="padding:0.65rem; border:1px solid var(--border); border-radius:6px;">
+            <input type="email" id="novoConsEmail" placeholder="Email de Acesso *" required style="padding:0.65rem; border:1px solid var(--border); border-radius:6px;">
+            <small style="color:var(--text-muted)">O acesso (email e palavra-passe) cria-se no Supabase: Authentication &gt; Add user.</small>
+            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem;">
+              <input type="checkbox" id="novoConsAcessoGlobal"> Autorizar acesso à Base Única Global
+            </label>
+            <button type="submit" class="btn-primary">Criar Perfil</button>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Consultor</th>
+                <th>Email</th>
+                <th>Perfil</th>
+                <th>Acesso Base Global</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEquipa"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/database.js"></script>
+  <script type="text/plain" id="app">
+    const currentUser = JSON.parse(localStorage.getItem(DB_KEYS.SESSION));
+    if (!currentUser) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('userName').innerText = currentUser.nome;
+    document.getElementById('userAvatar').src = currentUser.avatar;
+    document.getElementById('userRoleBadge').innerText = currentUser.role === 'master' ? 'Consultor Master (Acesso Total)' : 'Consultor Associado';
+
+    if (currentUser.role === 'master') {
+      document.getElementById('btnMenuEquipa').style.display = 'block';
+    }
+
+    function abrirAba(idAba, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(idAba).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function alterarFotoPerfil() {
+      const novaUrl = prompt('Cole o link (URL) da nova imagem de perfil:');
+      if (novaUrl) {
+        const users = getDB(DB_KEYS.USERS);
+        const idx = users.findIndex(u => u.id === currentUser.id);
+        users[idx].avatar = novaUrl;
+        saveDB(DB_KEYS.USERS, users);
+        localStorage.setItem(DB_KEYS.SESSION, JSON.stringify(users[idx]));
+        document.getElementById('userAvatar').src = novaUrl;
+      }
+    }
+
+    function carregarImoveisCRM() {
+      const todos = getDB(DB_KEYS.IMOVEIS);
+      const visiveis = currentUser.role === 'master'
+        ? todos
+        : todos.filter(i => i.consultorId === currentUser.id);
+
+      const container = document.getElementById('listaImoveisCRM');
+      container.innerHTML = '';
+
+      visiveis.forEach(imv => {
+        const statusLabels = {
+          azul: '🔵 AZUL - Iniciado',
+          amarelo: '🟡 AMARELO - Em Andamento',
+          vermelho: '🔴 VERMELHO - Precisa Corrigir',
+          verde: '🟢 VERDE - Finalizado'
+        };
+
+        container.innerHTML += `
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <span class="status-pill status-${esc(imv.status)}">${statusLabels[imv.status]}</span>
+                <h3 style="margin-top:0.5rem;">${esc(imv.id)} — ${esc(imv.titulo)}</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted);">
+                  ${esc(imv.finalidade)} | ${esc(imv.concelho)} | ${imv.preco.toLocaleString('pt-PT')} € | Consultor: <strong>${esc(imv.consultorNome)}</strong>
+                </p>
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <label style="font-size:0.85rem; display:flex; align-items:center; gap:0.35rem; background:#f1f5f9; padding:0.4rem 0.75rem; border-radius:6px;">
+                  <input type="checkbox" ${imv.publicadoSite ? 'checked' : ''} onchange="togglePublicarSite('${esc(imv.id)}')"> Publicado no Site
+                </label>
+                <button onclick="excluirImovel('${esc(imv.id)}')" style="background:#fee2e2; color:#dc2626; border:none; padding:0.4rem 0.75rem; border-radius:6px; cursor:pointer; font-weight:600;">Excluir</button>
+              </div>
+            </div>
+
+            ${imv.status === 'vermelho' ? `<div style="background:#fef2f2; border-left:4px solid #dc2626; padding:0.75rem; margin-top:0.75rem; color:#991b1b; font-size:0.9rem;"><strong>Motivo do Bloqueio:</strong> ${esc(imv.motivoVermelho)}</div>` : ''}
+
+            <div style="margin-top:1rem; padding:1rem; background:#f8fafc; border-radius:8px; border:1px solid var(--border);">
+              <strong style="font-size:0.85rem; display:block; margin-bottom:0.5rem;">Checklist Legal & Documentação (Trava de Avanço):</strong>
+              <div style="display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.85rem;">
+                <label><input type="checkbox" ${imv.docs.cmiAssinado ? 'checked' : ''} onchange="toggleDoc('${esc(imv.id)}', 'cmiAssinado')"> Contrato Mediação (CMI)</label>
+                <label><input type="checkbox" ${imv.docs.cadernetaPredial ? 'checked' : ''} onchange="toggleDoc('${esc(imv.id)}', 'cadernetaPredial')"> Caderneta & Registo Predial</label>
+                <label><input type="checkbox" ${imv.docs.certificadoEnergetico ? 'checked' : ''} onchange="toggleDoc('${esc(imv.id)}', 'certificadoEnergetico')"> Certificado Energético</label>
+                <label><input type="checkbox" ${imv.docs.contratoFinalAssinado ? 'checked' : ''} onchange="toggleDoc('${esc(imv.id)}', 'contratoFinalAssinado')"> Contrato Final / Escritura Assinada</label>
+              </div>
+            </div>
+
+            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <span style="font-size:0.85rem; font-weight:600;">Avançar Etapa:</span>
+              <button onclick="avancarEtapa('${esc(imv.id)}', 'amarelo')" class="btn-primary" style="background:#eab308; color:#1c1a17; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem;">2. Passar para Amarelo</button>
+              <button onclick="sinalizarVermelho('${esc(imv.id)}')" class="btn-primary" style="background:#dc2626; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem;">! Sinalizar Vermelho (Correção)</button>
+              <button onclick="avancarEtapa('${esc(imv.id)}', 'verde')" class="btn-primary" style="background:#16a34a; padding:0.4rem 0.8rem; border-radius:6px; font-size:0.8rem;">3. Concluir (Verde)</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleDoc(imvId, docKey) {
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      const imv = imoveis.find(i => i.id === imvId);
+      imv.docs[docKey] = !imv.docs[docKey];
+      saveDB(DB_KEYS.IMOVEIS, imoveis);
+    }
+
+    function togglePublicarSite(imvId) {
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      const imv = imoveis.find(i => i.id === imvId);
+      imv.publicadoSite = !imv.publicadoSite;
+      saveDB(DB_KEYS.IMOVEIS, imoveis);
+    }
+
+    function avancarEtapa(imvId, novoStatus) {
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      const imv = imoveis.find(i => i.id === imvId);
+
+      if (novoStatus === 'amarelo') {
+        if (!imv.docs.cmiAssinado) {
+          alert('BLOQUEIO CRONOLÓGICO: Para avançar para Amarelo (Em Andamento), o Contrato de Mediação Imobiliária (CMI) tem de estar validado.');
+          return;
+        }
+        imv.status = 'amarelo';
+        imv.motivoVermelho = '';
+      }
+
+      if (novoStatus === 'verde') {
+        if (imv.status === 'azul') {
+          alert('BLOQUEIO CRONOLÓGICO: Não pode saltar diretamente de Azul para Verde. Passe primeiro pela fase Amarela (Em Andamento).');
+          return;
+        }
+        if (imv.status === 'vermelho') {
+          alert('BLOQUEIO CRONOLÓGICO: Resolva primeiro a pendência Vermelha voltando ao estado Amarelo antes de concluir.');
+          return;
+        }
+        if (!imv.docs.cmiAssinado || !imv.docs.cadernetaPredial || !imv.docs.certificadoEnergetico || !imv.docs.contratoFinalAssinado) {
+          alert('BLOQUEIO LEGAL: Para finalizar (Verde), todas as certificações e o Contrato Assinado devem estar anexados e validados.');
+          return;
+        }
+        imv.status = 'verde';
+        imv.publicadoSite = false;
+      }
+
+      saveDB(DB_KEYS.IMOVEIS, imoveis);
+      carregarImoveisCRM();
+    }
+
+    function sinalizarVermelho(imvId) {
+      const motivo = prompt('Descreva o que precisa ser corrigido neste processo:');
+      if (!motivo) return;
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      const imv = imoveis.find(i => i.id === imvId);
+      imv.status = 'vermelho';
+      imv.motivoVermelho = motivo;
+      saveDB(DB_KEYS.IMOVEIS, imoveis);
+      carregarImoveisCRM();
+    }
+
+    function salvarNovoImovel(e) {
+      e.preventDefault();
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      const novo = {
+        id: 'IMV-' + (101 + imoveis.length),
+        titulo: document.getElementById('imvTitulo').value,
+        finalidade: document.getElementById('imvFinalidade').value,
+        concelho: document.getElementById('imvConcelho').value,
+        tipologia: document.getElementById('imvTipologia').value,
+        preco: parseFloat(document.getElementById('imvPreco').value),
+        area: parseFloat(document.getElementById('imvArea').value),
+        ce: document.getElementById('imvCE').value,
+        foto: document.getElementById('imvFoto').value,
+        consultorId: currentUser.id,
+        consultorNome: currentUser.nome,
+        status: 'azul',
+        motivoVermelho: '',
+        publicadoSite: true,
+        docs: { cmiAssinado: false, cadernetaPredial: false, certificadoEnergetico: false, contratoFinalAssinado: false },
+        historico: [{ data: new Date().toISOString().split('T')[0], texto: 'Processo iniciado (Azul).' }]
+      };
+      imoveis.unshift(novo);
+      saveDB(DB_KEYS.IMOVEIS, imoveis);
+      e.target.reset();
+      abrirAba('abaImoveis');
+      carregarImoveisCRM();
+    }
+
+    function excluirImovel(id) {
+      if (!confirm('Tem a certeza que deseja excluir este imóvel do sistema e do site?')) return;
+      const filtrados = getDB(DB_KEYS.IMOVEIS).filter(i => i.id !== id);
+      saveDB(DB_KEYS.IMOVEIS, filtrados);
+      carregarImoveisCRM();
+    }
+
+    function carregarClientesCRM() {
+      const todosClientes = getDB(DB_KEYS.CLIENTES);
+      const users = getDB(DB_KEYS.USERS);
+      const podeVerTudo = currentUser.role === 'master' || currentUser.acessoBaseGlobal;
+
+      document.getElementById('avisoAcessoBase').innerText = podeVerTudo
+        ? 'Modo de Visualização Global: Está a consultar a Base de Dados Única completa da agência.'
+        : 'Modo Restrito: Está a visualizar apenas os clientes atribuídos ao seu perfil.';
+
+      const lista = podeVerTudo
+        ? todosClientes
+        : todosClientes.filter(c => c.consultorId === currentUser.id);
+
+      const tbody = document.getElementById('tabelaClientes');
+      tbody.innerHTML = '';
+
+      lista.forEach(c => {
+        const resp = users.find(u => u.id === c.consultorId);
+        tbody.innerHTML += `
+          <tr>
+            <td>${esc(c.dataRegisto)}</td>
+            <td><strong>${esc(c.nome)}</strong></td>
+            <td>${esc(c.telefone)}<br><small>${c.email || ''}</small></td>
+            <td>${esc(c.interesse)}</td>
+            <td><span class="badge-tipo">${esc(c.estado)}</span></td>
+            <td>${esc(c.descricao)}</td>
+            <td>${resp ? resp.nome.split(' ')[0] : 'Direção'}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function adicionarClienteCRM(e) {
+      e.preventDefault();
+      const clientes = getDB(DB_KEYS.CLIENTES);
+      clientes.unshift({
+        id: 'CLI-' + (clientes.length + 1),
+        nome: document.getElementById('cliNome').value,
+        telefone: document.getElementById('cliTel').value,
+        email: '',
+        interesse: document.getElementById('cliInteresse').value,
+        estado: document.getElementById('cliEstado').value,
+        descricao: document.getElementById('cliDesc').value,
+        consultorId: currentUser.id,
+        dataRegisto: new Date().toISOString().split('T')[0]
+      });
+      saveDB(DB_KEYS.CLIENTES, clientes);
+      e.target.reset();
+      carregarClientesCRM();
+    }
+
+    function carregarEquipa() {
+      if (currentUser.role !== 'master') return;
+      const users = getDB(DB_KEYS.USERS);
+      const tbody = document.getElementById('tabelaEquipa');
+      tbody.innerHTML = '';
+
+      users.forEach(u => {
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(u.nome)}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td>${u.role.toUpperCase()}</td>
+            <td>
+              <input type="checkbox" ${u.acessoBaseGlobal ? 'checked' : ''} ${u.role === 'master' ? 'disabled' : ''} onchange="toggleAcessoBase('${esc(u.id)}')">
+              ${u.acessoBaseGlobal ? 'Autorizado' : 'Apenas Próprios'}
+            </td>
+            <td>
+              ${u.role !== 'master' ? `<button onclick="removerConsultor('${esc(u.id)}')" style="color:#dc2626; background:none; border:none; cursor:pointer;">Remover</button>` : '—'}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function criarConsultor(e) {
+      e.preventDefault();
+      const users = getDB(DB_KEYS.USERS);
+      if (users.length >= 11) {
+        alert('Limite máximo de 10 consultores + 1 Master atingido.');
+        return;
+      }
+      users.push({
+        id: 'cons-' + Date.now(),
+        nome: document.getElementById('novoConsNome').value,
+        email: document.getElementById('novoConsEmail').value,
+        
+        role: 'consultor',
+        acessoBaseGlobal: document.getElementById('novoConsAcessoGlobal').checked,
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'
+      });
+      saveDB(DB_KEYS.USERS, users);
+      e.target.reset();
+      carregarEquipa();
+    }
+
+    function toggleAcessoBase(userId) {
+      const users = getDB(DB_KEYS.USERS);
+      const u = users.find(x => x.id === userId);
+      u.acessoBaseGlobal = !u.acessoBaseGlobal;
+      saveDB(DB_KEYS.USERS, users);
+      carregarEquipa();
+    }
+
+    function removerConsultor(userId) {
+      if (!confirm('Remover acesso deste consultor?')) return;
+      const users = getDB(DB_KEYS.USERS).filter(u => u.id !== userId);
+      saveDB(DB_KEYS.USERS, users);
+      carregarEquipa();
+    }
+
+    function exportarRelatorioCSV() {
+      const imoveis = getDB(DB_KEYS.IMOVEIS);
+      let csv = 'ID;Titulo;Finalidade;Concelho;Preco;Estado;Consultor\n';
+      imoveis.forEach(i => {
+        csv += `${i.id};"${i.titulo}";${i.finalidade};${i.concelho};${i.preco};${i.status.toUpperCase()};"${i.consultorNome}"\n`;
+      });
+
+      const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Relatorio_SC_Real_Estate_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+
+    carregarImoveisCRM();
+    carregarClientesCRM();
+    carregarEquipa();
+  </script>
+</body>
+</html>

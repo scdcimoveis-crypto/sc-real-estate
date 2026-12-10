@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sónia Carvalho Imobiliário | Mediação Imobiliária em Lisboa, Loures e Odivelas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand" aria-label="Sónia Carvalho, início"><span class="mono">SC</span><span>SÓNIA CARVALHO</span></a>
+    <nav class="nav-links">
+      <a href="#destaques">Imóveis</a>
+      <a href="empreendimentos.html">Empreendimentos (Construtores)</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contacto">Contacto</a>
+      <a href="login.html" class="btn-restrito">Área Restrita (CRM)</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>A sua casa merece quem a conhece por dentro</h1>
+    <p>Compra, venda, arrendamento e empreendimentos exclusivos em Lisboa, Loures e Odivelas, com acompanhamento pessoal de Sónia Carvalho do primeiro contacto à escritura.</p>
+
+    <div class="search-box">
+      <select id="filtroFinalidade">
+        <option value="">Todas as Finalidades</option>
+        <option value="Compra">Comprar</option>
+        <option value="Arrendamento">Arrendar</option>
+        <option value="Empreendimentos Exclusivos">Empreendimentos Exclusivos</option>
+      </select>
+
+      <select id="filtroConcelho">
+        <option value="">Todas as Zonas</option>
+        <option value="Lisboa">Lisboa</option>
+        <option value="Loures">Loures</option>
+        <option value="Odivelas">Odivelas</option>
+        <option value="Arredores">Arredores</option>
+      </select>
+
+      <select id="filtroTipologia">
+        <option value="">Tipologia</option>
+        <option value="T1">T1</option>
+        <option value="T2">T2</option>
+        <option value="T3">T3</option>
+        <option value="T4+">T4+</option>
+      </select>
+
+      <input type="number" id="filtroPrecoMax" placeholder="Preço Máximo (€)">
+
+      <button class="btn-primary" onclick="filtrarImoveis()">Pesquisar Imóveis</button>
+    </div>
+  </section>
+
+  <main class="container" id="destaques">
+    <h2 class="section-title">Imóveis em Destaque</h2>
+    <p class="section-subtitle">Oportunidades selecionadas e verificadas juridicamente pela nossa equipa.</p>
+
+    <div class="grid-imoveis" id="listaImoveisPublicos"></div>
+  </main>
+
+  <section class="container sobre-sc" id="sobre">
+    <img src="img/fachada-sc.jpg" alt="Fachada com a placa Sónia Carvalho" loading="lazy">
+    <div>
+      <h2 class="section-title">Um nome que assina cada negócio</h2>
+      <p class="section-subtitle">Cada imóvel passa pelas mãos de Sónia Carvalho: documentação verificada, preço fundamentado e um único interlocutor do início ao fim.</p>
+      <ul>
+        <li><strong>Qualidade</strong>Imóveis selecionados, fotografados e descritos com rigor.</li>
+        <li><strong>Respeito</strong>O seu tempo e a sua privacidade em primeiro lugar.</li>
+        <li><strong>Confiança</strong>Processo transparente, com cada etapa registada e comunicada.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="container" id="contacto">
+    <div class="lead-section">
+      <div>
+        <span class="badge-tipo">Atendimento Personalizado</span>
+        <h2 class="section-title">Procura imóvel ou deseja vender/parceirar?</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">
+          Deixe apenas os seus dados essenciais. Um consultor dedicado da <strong>Sónia Carvalho Imobiliário</strong> entrará em contacto consigo com total confidencialidade.
+        </p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem;">
+          <a href="https://wa.me/351900000000" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none; padding: 0.6rem 1rem; border-radius:6px; background:#16a34a;">WhatsApp Direto</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none; padding: 0.6rem 1rem; border-radius:6px;">Instagram</a>
+          <a href="mailto:geral@screalestate.pt" class="btn-primary" style="text-decoration:none; padding: 0.6rem 1rem; border-radius:6px; background:#475569;">Gmail / Email</a>
+        </div>
+      </div>
+
+      <form id="formLeadRapido" onsubmit="registarNovoCliente(event)">
+        <div class="form-group">
+          <label>Nome Completo *</label>
+          <input type="text" id="leadNome" required placeholder="Ex.: Maria Santos">
+        </div>
+        <div class="form-group">
+          <label>Telemóvel / WhatsApp *</label>
+          <input type="tel" id="leadTelefone" required placeholder="Ex.: 912 345 678">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="leadEmail" placeholder="Ex.: maria@email.pt">
+        </div>
+        <div class="form-group">
+          <label>O que pretende? *</label>
+          <select id="leadObjetivo" required>
+            <option value="Comprar Imóvel">Comprar Imóvel</option>
+            <option value="Vender o meu Imóvel">Vender o meu Imóvel</option>
+            <option value="Arrendamento">Arrendamento</option>
+            <option value="Parceria Construtor / Empreendimento">Parceria Construtor / Empreendimento</option>
+          </select>
+        </div>
+        <label class="consent"><input type="checkbox" required> Autorizo o tratamento dos meus dados para ser contactado(a), nos termos da Política de Privacidade (RGPD).</label>
+        <button type="submit" class="btn-primary" style="width:100%; padding: 0.85rem;">Pedir contacto</button>
+        <p id="leadFeedback" style="color: #16a34a; font-weight: 600; margin-top: 0.75rem; display: none;">
+          Registo efetuado com sucesso! Os seus dados foram enviados para a nossa equipa.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <a href="https://wa.me/351900000000" target="_blank" rel="noopener" class="whatsapp-float">Falar no WhatsApp</a>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h3 style="color:white; margin-bottom:0.75rem;">SÓNIA CARVALHO</h3>
+        <p style="font-size:0.9rem;">Mediação Imobiliária independente em Lisboa, Loures, Odivelas e arredores. Rigor jurídico e acompanhamento próximo.</p>
+      </div>
+      <div class="footer-links">
+        <h4 style="color:white; margin-bottom:0.75rem;">Navegação</h4>
+        <a href="#destaques">Imóveis em Destaque</a>
+        <a href="empreendimentos.html">Empreendimentos Exclusivos</a>
+        <a href="login.html">Portal do Consultor</a>
+      </div>
+      <div class="footer-links">
+        <h4 style="color:white; margin-bottom:0.75rem;">Canais Diretos</h4>
+        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram Oficial</a>
+        <a href="https://wa.me/351900000000" target="_blank" rel="noopener">WhatsApp Business</a>
+        <a href="mailto:geral@screalestate.pt">geral@screalestate.pt</a>
+      </div>
+      <div class="footer-links">
+        <h4 style="color:white; margin-bottom:0.75rem;">Informação Legal</h4>
+        <p style="font-size:0.85rem;">Licença AMI: [Em atribuição IMPIC]</p>
+        <a href="https://www.livroreclamacoes.pt" target="_blank">Livro de Reclamações Eletrónico</a>
+        <a href="#privacidade">Política de Privacidade (RGPD)</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Sónia Carvalho Imobiliário. Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/database.js"></script>
+  <script type="text/plain" id="app">
+    function renderizarImoveis(lista) {
+      const container = document.getElementById('listaImoveisPublicos');
+      container.innerHTML = '';
+
+      if (lista.length === 0) {
+        container.innerHTML = '<p>Nenhum imóvel encontrado com os critérios selecionados.</p>';
+        return;
+      }
+
+      lista.forEach(imv => {
+        const precoFormatado = imv.finalidade === 'Arrendamento'
+          ? `${imv.preco.toLocaleString('pt-PT')} € / mês`
+          : `${imv.preco.toLocaleString('pt-PT')} €`;
+
+        container.innerHTML += `
+          <div class="card-imovel">
+            <img src="${esc(imv.foto)}" alt="${esc(imv.titulo)}" class="card-img">
+            <div class="card-body">
+              <span class="badge-tipo">${esc(imv.finalidade)}</span>
+              <h3 style="font-size:1.1rem; color:var(--primary);">${esc(imv.titulo)}</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted);">${esc(imv.concelho)} • ${esc(imv.tipologia)} • ${esc(imv.area)} m²</p>
+              <div class="card-price">${precoFormatado}</div>
+              <div class="card-meta">
+                <span>Cert. Energético: <strong>${esc(imv.ce)}</strong></span>
+                <span>Consultor: ${imv.consultorNome.split(' ')[0]}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function filtrarImoveis() {
+      const finalidade = document.getElementById('filtroFinalidade').value;
+      const concelho = document.getElementById('filtroConcelho').value;
+      const tipologia = document.getElementById('filtroTipologia').value;
+      const precoMax = parseFloat(document.getElementById('filtroPrecoMax').value);
+
+      const todos = getDB(DB_KEYS.IMOVEIS).filter(i => i.publicadoSite);
+
+      const filtrados = todos.filter(i => {
+        if (finalidade && i.finalidade !== finalidade) return false;
+        if (concelho && i.concelho !== concelho) return false;
+        if (tipologia && !i.tipologia.includes(tipologia)) return false;
+        if (!isNaN(precoMax) && i.preco > precoMax) return false;
+        return true;
+      });
+
+      renderizarImoveis(filtrados);
+    }
+
+    function registarNovoCliente(e) {
+      e.preventDefault();
+      const clientes = getDB(DB_KEYS.CLIENTES);
+      const novoCliente = {
+        id: 'CLI-' + (clientes.length + 1).toString().padStart(2, '0'),
+        nome: document.getElementById('leadNome').value,
+        telefone: document.getElementById('leadTelefone').value,
+        email: document.getElementById('leadEmail').value,
+        interesse: document.getElementById('leadObjetivo').value,
+        estado: 'Em acompanhamento',
+        descricao: 'Registo rápido efetuado através do portal público.',
+        consultorId: 'master-1',
+        dataRegisto: new Date().toISOString().split('T')[0]
+      };
+
+      clientes.unshift(novoCliente);
+      saveDB(DB_KEYS.CLIENTES, clientes);
+
+      document.getElementById('formLeadRapido').reset();
+      document.getElementById('leadFeedback').style.display = 'block';
+    }
+
+    renderizarImoveis(getDB(DB_KEYS.IMOVEIS).filter(i => i.publicadoSite));
+  </script>
+</body>
+</html>
