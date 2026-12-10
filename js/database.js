@@ -2,7 +2,7 @@
 // 1) Preencha as duas linhas abaixo com os dados do seu projeto Supabase (Settings > API).
 //    A chave "anon" é pública por natureza; quem protege os dados são as regras (RLS) do ficheiro supabase-setup.sql.
 const SUPABASE_URL = 'https://O-SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'COLE-AQUI-A-ANON-KEY';
+const SUPABASE_ANON_KEY = 'https://qfnsakcqztxnxdhfavjn.supabase.co/rest/v1/';
 
 const DB_KEYS = { USERS: 'perfis', IMOVEIS: 'imoveis', CLIENTES: 'clientes', SESSION: 'sc_session_v2' };
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
